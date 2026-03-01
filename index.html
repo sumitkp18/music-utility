@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoundForge — Music Utility</title>
+  <meta name="description"
+    content="Record audio samples, generate octaves, and play them on a virtual piano keyboard mapped to your laptop keys." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>" />
+</head>
+
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header id="app-header">
+      <div class="logo">
+        <span class="logo-icon">🎹</span>
+        <h1>SoundForge</h1>
+      </div>
+      <p class="tagline">Record · Transform · Play</p>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+
+      <!-- Step Indicator -->
+      <nav id="step-indicator">
+        <div class="step active" data-step="1">
+          <div class="step-number">1</div>
+          <span class="step-label">Record</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="2">
+          <div class="step-number">2</div>
+          <span class="step-label">Clip</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="3">
+          <div class="step-number">3</div>
+          <span class="step-label">Generate</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="4">
+          <div class="step-number">4</div>
+          <span class="step-label">Play</span>
+        </div>
+      </nav>
+
+      <!-- View 1: Record -->
+      <section id="view-record" class="view active">
+        <div class="panel">
+          <h2>Record a Sample</h2>
+          <p class="panel-desc">Record a short audio clip — this becomes the base sound for your octaves.</p>
+
+          <div id="waveform-container">
+            <canvas id="waveform-canvas"></canvas>
+            <div id="recording-timer">00:00</div>
+          </div>
+
+          <div class="controls">
+            <button id="btn-record" class="btn btn-primary btn-round" title="Record">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="6" />
+              </svg>
+            </button>
+            <button id="btn-stop" class="btn btn-danger btn-round hidden" title="Stop">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+            </button>
+            <button id="btn-play" class="btn btn-secondary btn-round hidden" title="Play">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+            </button>
+            <button id="btn-re-record" class="btn btn-ghost hidden" title="Re-record">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 4v6h6" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              Re-record
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-next-clip" class="btn btn-accent btn-wide hidden">
+          Trim Sample →
+        </button>
+      </section>
+
+      <!-- View 2: Clip -->
+      <section id="view-clip" class="view">
+        <div class="panel">
+          <h2>Trim Your Sample</h2>
+          <p class="panel-desc">Drag the handles to select the portion you want to use. Shorter clips work best for
+            instruments.</p>
+
+          <div id="clipper-container">
+            <!-- Clipper rendered by JS -->
+          </div>
+
+          <div class="controls">
+            <button id="btn-clip-play" class="btn btn-secondary btn-round" title="Preview clipped audio">
+              <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+            </button>
+            <button id="btn-clip-reset" class="btn btn-ghost" title="Reset selection">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 4v6h6" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="view-nav-buttons">
+          <button id="btn-clip-back" class="btn btn-ghost">← Back</button>
+          <button id="btn-clip-next" class="btn btn-accent btn-wide">
+            Use This Clip →
+          </button>
+        </div>
+      </section>
+
+      <!-- View 3: Generate -->
+      <section id="view-generate" class="view">
+        <div class="panel">
+          <h2>Generate Octaves</h2>
+          <p class="panel-desc">Your trimmed sample will be pitch-shifted to create 24 notes across 2 octaves.</p>
+
+          <div id="generate-preview">
+            <div class="sample-info">
+              <div class="waveform-mini">
+                <canvas id="waveform-mini-canvas"></canvas>
+              </div>
+              <span id="sample-duration"></span>
+            </div>
+          </div>
+
+          <div id="generate-progress" class="hidden">
+            <div class="progress-bar">
+              <div class="progress-fill"></div>
+            </div>
+            <p class="progress-text">Generating notes...</p>
+          </div>
+
+          <div class="controls">
+            <button id="btn-generate" class="btn btn-accent btn-wide">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              Generate Octaves
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Keyboard -->
+      <section id="view-keyboard" class="view">
+        <div class="keyboard-header">
+          <h2>Play Your Instrument</h2>
+          <p class="panel-desc">Use your laptop keyboard or click the keys below.</p>
+          <button id="btn-back-record" class="btn btn-ghost btn-sm">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 4v6h6" />
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+            </svg>
+            New Sample
+          </button>
+        </div>
+        <div id="piano-container">
+          <!-- Keyboard rendered by JS -->
+        </div>
+        <div id="keyboard-hint">
+          <span>Lower octave: <kbd>Z</kbd>–<kbd>M</kbd></span>
+          <span>Upper octave: <kbd>Q</kbd>–<kbd>U</kbd></span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
